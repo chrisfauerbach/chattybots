@@ -19,10 +19,17 @@ class Conversation:
     running: bool = False
 
     async def generate(self, agent: AgentConfig, conversation_history: list[dict]) -> dict:
+        turn_count = len(conversation_history)
         system_prompt = (
             f"Your name is {agent.name}. {agent.persona}\n"
             "You are having a conversation with another person. "
-            "Respond naturally and concisely. Do not narrate actions or use asterisks for actions."
+            "Respond naturally and concisely. Do not narrate actions or use asterisks for actions.\n"
+            "IMPORTANT: Pay close attention to the full conversation history above. "
+            "Do NOT repeat points that have already been made. "
+            "Build on what has been said, introduce new angles, ask follow-up questions, "
+            "or respectfully challenge previous points. "
+            "Keep the conversation progressing forward.\n"
+            f"This is turn {turn_count} of the conversation."
         )
 
         messages = [{"role": "system", "content": system_prompt}] + conversation_history

@@ -47,10 +47,23 @@ function ConfigPanel({ config, setConfig, disabled, apiUrl }) {
       .then((data) => {
         if (data.models && data.models.length > 0) {
           setModels(data.models);
+          // Sync config model values to actual Ollama names.
+          // If the current value doesn't exactly match any model,
+          // find a partial match or fall back to the first model.
+          const resolve = (current) => {
+            if (data.models.includes(current)) return current;
+            const match = data.models.find((m) => m.startsWith(current));
+            return match || data.models[0];
+          };
+          setConfig((prev) => ({
+            ...prev,
+            agentA: { ...prev.agentA, model: resolve(prev.agentA.model) },
+            agentB: { ...prev.agentB, model: resolve(prev.agentB.model) },
+          }));
         }
       })
       .catch(() => {});
-  }, [apiUrl]);
+  }, [apiUrl, setConfig]);
 
   return (
     <div className="config-panel">
